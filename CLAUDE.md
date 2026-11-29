@@ -177,6 +177,8 @@ Layout decisions a change would otherwise undo:
   roads and the like. A cell has one terrain at most.
 - **Biome:** a map's map-wide design mask, keyed by the game's `Biome.BIOMESKIN`, applied on top of
   the terrain.
+- **Resolve:** the points the player's lance gains in combat and spends on Precision Strike and
+  Vigilance (the game's `Team.Morale`).
 - **Option:** what the player can pick in an event (`SimGameEventOption`). Never "choice".
 - **Outcome:** one of an option's weighted sets of results, one of which picking it leads to
   (`SimGameEventResultSet`).
