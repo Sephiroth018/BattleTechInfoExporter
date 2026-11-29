@@ -166,71 +166,24 @@ Layout decisions a change would otherwise undo:
 - **Chassis:** a mech's frame without its removable components (`ChassisDef`). Storage keeps
   chassis, not mechs.
 - **Mech:** a complete mech (`MechDef`): in the mech bay, or sold whole by a store.
-- **Stock mech:** the mech the game treats as a chassis' stock loadout, the one whose id is the
-  chassis id with `chassisdef` replaced by `mechdef`.
-- **Vehicle:** a ground unit with fixed armor and loadout (`VehicleDef`), only met as an enemy or
-  ally in combat.
-- **Turret:** a fixed emplacement with a single location (`TurretDef`).
 - **Unit:** a mech, vehicle or turret in combat (the game's `AbstractActor`).
 - **Location:** a body location of a unit: a mech's head, torsos, arms and legs, a vehicle's front,
   sides, rear and turret, a turret's single one. Never a star system.
-- **Loadout:** the components mounted in a unit's locations; a mech's can change, a vehicle's and a
-  turret's are fixed.
-- **Catalog:** the export of every chassis, mech, vehicle, turret, component, terrain, biome, map,
-  event, item collection and faction definition the game has loaded (`catalog.json`).
-- **Item collection:** a weighted list the stores and rewards draw items from (`ItemCollectionDef`):
-  components, whole mechs, mech parts or other collections, drawn in turn.
 - **Star system:** a system on the starmap (`StarSystem`). Never "location" (a mech's body
   location) or "planet".
-- **Star system definition:** a version of a star system (`StarSystemDef`) with its name, owner,
-  tags and biomes. The story swaps a star system's definition, e.g. when its owner changes, so a
-  star system can have several; one is active at a time.
 - **Ship upgrade:** an upgrade of the Argo (`ShipModuleUpgrade`), bought in its engineering
   screen. Never just "upgrade", which components also have.
-- **Work order:** a job the company waits for (the game's `WorkOrderEntry`): mech lab work, healing
-  in the med bay, the trip, the financial report, a ship upgrade. **Work queue:** the timeline's
-  list of them, by the day they finish (`workQueue`).
 - **Terrain:** a design mask applied to a map cell (`DesignMaskDef`): forest, water, rough ground,
   roads and the like. A cell has one terrain at most.
 - **Biome:** a map's map-wide design mask, keyed by the game's `Biome.BIOMESKIN`, applied on top of
   the terrain.
-- **Map:** a combat map with fixed terrain (`Map_MDD`, `MapMetaData`); a star system's contracts pick
-  among the maps its biomes and map tags allow.
-- **Hex:** a cell of the game's 24 m movement grid (`HexGrid`) in axial coordinates (`q`, `r`). A unit
-  stands on a hex's center, and gets its height and terrain from the map cell there.
-- **Building:** a destructible structure on a combat map, the game's combatant `Building`; units
-  can fire at it, stand on its roof and be blocked by it. Crates, trees and fences aren't buildings.
-- **Lance:** the up to four units the player deploys on a mission. **Last lance:** the mechs and
-  pilots last sent on a mission, which the lance configuration fills a contract's open slots with.
-- **Round:** one pass through every unit's activation, counted from 1. **Phase:** the part of a
-  round in which the units of one initiative act, numbered as on the HUD from 5 down to 1.
-- **Activation:** one unit's turn within a phase: it moves, attacks or braces, and is done for the
-  round. Reserving a unit postpones its activation to a later phase.
-- **Visibility:** how much of a unit the player's HUD shows (the game's `VisibilityLevel`): full
-  view, a blip, or the position it was last detected at.
-- **Blip:** an enemy known only from sensors (the game's `VisibilityLevel` from `Blip0Minimum` to
-  `Blip4Maximum`), shown with as much detail as the player's side's sensors reveal. An enemy in
-  sight but hidden by ECM (`BlipGhost`) isn't a blip: the export treats it as in full view.
-- **Evasion pips:** what a unit earns by moving, each making ranged attacks against it harder (the
-  game's `EvasivePipsCurrent`).
 - **Resolve:** the points the player's lance gains in combat and spends on Precision Strike and
   Vigilance (the game's `Team.Morale`).
-- **Statistic change:** a change an ability or component makes to a statistic (the game's
-  `EffectData` of type `StatisticEffect`), or an event's result makes (`SimGameStat`).
-- **Event:** something the game shows between missions, about the company or a pilot, offering
-  options (`SimGameEventDef`). A daily roll draws it, or another event's result schedules it.
 - **Option:** what the player can pick in an event (`SimGameEventOption`). Never "choice".
 - **Outcome:** one of an option's weighted sets of results, one of which picking it leads to
   (`SimGameEventResultSet`).
 - **Result:** one change an outcome makes to one scope: tags, statistics, stored components,
   actions or scheduled events (`SimGameEventResult`).
-- **Reference:** what the export refers to by its id instead of repeating it, with the name the UI
-  shows (`Reference`): a definition, a mech in the mech bay, a component or a pilot.
-- **Entry:** a thing in one of its states, a member of a list: a component stored, for sale,
-  mounted, damaged and so on (`ComponentEntry`), mech parts stored or for sale (`MechPartsEntry`).
-- **Contract identity:** what a contract is in every state, offered, accepted or fought
-  (`ContractIdentity`). **Contract briefing:** what the contract details show before the mission,
-  on top of its identity (`ContractBriefing`).
 - **Trigger:** what caused an export (`ExportTrigger`), in every file's header. A statistic change's
   `trigger` is the game's own, when the change is made (`EffectTriggerType`).
 
