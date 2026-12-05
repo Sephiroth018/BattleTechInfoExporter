@@ -39,9 +39,8 @@ and belong with the catalog whose `modVersion` matches theirs.
 
 Every file has a JSON Schema (draft-04) in `Mods/BattleTechInfoExporter/schemas/`, e.g.
 `game-state.schema.json`, generated from the models the mod writes the files from. It describes
-every property: its type, whether it can be `null`, the values of enums and what it means. What
-each version changed in the files is in the [changelog](CHANGELOG.md), written for the tool reading
-them and shipped as `Mods/BattleTechInfoExporter/CHANGELOG.md`.
+every property. What each version changed in the files is in the [changelog](CHANGELOG.md),
+written for the tool reading them and shipped as `Mods/BattleTechInfoExporter/CHANGELOG.md`.
 
 The `trigger` values and the files each writes, the career files being the first three above:
 
@@ -100,16 +99,14 @@ assemblies the build references in place.
 
 2. Build:
 
-   - `dotnet build` builds the mod and regenerates the schemas in `schemas/` with the schema
-     generator (`BattleTechInfoExporter.SchemaGenerator`), from the models and their doc comments.
-     It fails when a record, an exported property, a value of the mod's enums or a game enum has no
-     description.
+   - `dotnet build` builds the mod and regenerates the schemas in `schemas/`. It fails when a
+     record, an exported property, a value of the mod's enums or a game enum has no description.
    - `dotnet build -p:DeployToGame=true` also copies the mod, `mod.json`, the changelog and the
      schemas into the game's `Mods/BattleTechInfoExporter/` folder, to test it in the game.
    - `dotnet build -c Release` also packages them as `artifacts/BattleTechInfoExporter-<version>.zip`.
 
-The schemas are committed, so a change to the export format shows in their diff. To check export
-files, e.g. the ones the game just wrote, against schemas generated from the built mod:
+To check export files, e.g. the ones the game just wrote, against schemas generated from the
+built mod:
 
 ```bash
 dotnet BattleTechInfoExporter.SchemaGenerator/bin/Debug/net10.0/BattleTechInfoExporter.SchemaGenerator.dll <game folder> --validate <game folder>/Mods/BattleTechInfoExporter/exports
