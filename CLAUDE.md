@@ -46,59 +46,29 @@ A BattleTech mod that exports the career state as JSON for tools to read (see RE
 
 ## Structure
 
-Two projects in `BattleTechInfoExporter.slnx`:
-
-- **The mod,** `BattleTechInfoExporter/`. Its build computes the version `Major.Minor.Patch.Build`
-  from git (the `ComputeBuildVersion` target with the inline task `ComputeVersionFromGit`, in
-  `Directory.Build.targets`; see "Versioning"), stamps it into the DLL, generates `mod.json` from it
-  and the description, author, repository URL and supported game version in
-  `Directory.Build.props`, and runs the schema generator. The mod folder holds the DLL, `mod.json`,
-  `CHANGELOG.md` and the schemas.
-- **The schema generator,** `BattleTechInfoExporter.SchemaGenerator/` (net10.0, never shipped),
-  which the mod's build builds and runs on the built mod, in three roles. It writes a JSON Schema
-  per export file into `schemas/` with the mod's own serializer settings (`ExportSchemaGenerator`,
-  with `ExportFileModels` checking that the mod's `ExportFiles` lists every file). It fails the
+- **The mod,** `BattleTechInfoExporter/`, is what ships: the mod folder holds the DLL, the
+  `mod.json` the build generates, `CHANGELOG.md` and the schemas. `ModEntryPoint` is its only
+  public type.
+- **The schema generator,** `BattleTechInfoExporter.SchemaGenerator/` (net10.0), is repository-only.
+  The mod's build runs it on the built mod: it writes the schemas into `schemas/` and fails the
   build when a definition, an exported property, a value of the mod's enums or a game enum has no
-  description
-  (`ModelDocumentation` turns the models' doc comments into descriptions, rendering a cref as where
-  the JSON holds its target, `ExportFilePaths`; `GameEnums` describes the game's enums). And it
-  validates export files against the schemas (see "Commands"). The mod grants it
-  `InternalsVisibleTo` for the serializer settings, the one exception to "its own test project
-  only".
-
-In the mod, `ModEntryPoint` is the only public type; it deletes the files in `exports/` and
-`schemas/` that `ExportFiles` doesn't list (e.g. an earlier version's) and applies all Harmony
-patches in the assembly. Folders:
-
-- `Triggers/`: the patches that decide when to export, and those that make the game's own contract
-  generation complete in one go.
-- `Export/`: the exporters, the only entry points the triggers call: `GameStateExporter` for the
-  career state, `MissionExporter` for the mission file, `CombatExporter` for the combat map and
-  state, which it also deletes, and `CatalogExporter` for the catalog. The career export first
-  generates the current star system's contracts where the game hasn't yet, as the contract screen
-  does when it opens (`SystemContractGenerator`). Below the exporters, one
-  `<Section>Reader` per section of a file builds its models from the game, and cross-cutting
-  helpers make the references, the plain game texts, the rounding and the comparisons; a reference
-  with a naming rule of its own is made by the reader that owns it. `ExportFileWriter` replaces,
-  deletes and reads the header of the files in `exports/`, by file name and text, knowing no model.
-- `Models/`: immutable records, one per JSON object, and the mod's own enums. The records are
-  marked `[UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]` because only the serializer reads
-  them. Every exported property has a doc comment, since the schema generator turns it into the
-  property's description in the schema: a `<param>` on its record, or a `<summary>` on a body
-  property, on the record that declares it, or once on the interface property it implements where
-  every implementing record means the same by it. So it's short (a fragment is fine) and says
-  what the value is, its unit or scale and what `null` means. Every member of the mod's
-  enums has a `<summary>` too, its value's description in the schema. `ExportFile`, the root of
-  every file, is more than data, by decision: it owns the header, the JSON conventions, the content
-  compared before a write and the writing itself, through `ExportFileWriter` and the clock.
+  description. The mod grants it `InternalsVisibleTo` for the serializer settings, the one
+  exception to "its own test project only".
+- **The game is touched in `Triggers/`** (the Harmony patches) **and `Export/`** (the readers).
+  `Models/` holds only data, except `ExportFile`, which also writes itself, by decision.
+- **Every exported property and every member of the mod's enums has a doc comment,** because it
+  becomes the description in the schema: short, saying what the value is, its unit or scale and
+  what `null` means. One on an interface property covers the records implementing it where they
+  all mean the same by it.
+- **The models carry `[UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]`** because only the
+  serializer reads them.
 
 Planned features are issues on the GitHub Project "Road to 1.0", whose status follows the work (see
 "Issues and projects").
 
 ## Export format
 
-What each file holds is in its schema and the README. This section holds what a change to the
-format must keep.
+What a change to the format must keep; what each file holds is in its schema and the README.
 
 Conventions a new field follows:
 
@@ -113,16 +83,12 @@ Conventions a new field follows:
   durations.
 - **Phases and initiative are numbered as on the HUD** (`HudInitiative`), from 5 down to 1.
 - **Game texts are plain** (`GameText`), without the UI's formatting tags and tooltip links.
-- **Game enums keep the game's values;** our own enums are camelCase.
 - **Floats the mod computes are rounded to a tenth** (`Rounding`); the game's constants keep theirs.
 - **A choice is a derived shape** with a switch field, the enum or boolean that tells them apart.
 - **Every file has a JSON Schema** (draft-04, `schemas/<file>.schema.json`, committed and
-  shipped): every property required, derived shapes pinning their switch value, enums listing only
-  the values the mod writes, the mod's own enums with a described `oneOf` branch per value. A format
-  change shows in the schemas' diff.
+  shipped); a format change shows in the schemas' diff.
 - **Files are cut for round trips, not size:** the consumer copies each changed file whole, so data
   that changes together shares a file and what a step needs is in the file that step reads.
-- **JSON is camelCase and compact,** `null` written explicitly, through the game's Newtonsoft.Json.
 
 Layout decisions a change would otherwise undo:
 
@@ -150,6 +116,8 @@ Layout decisions a change would otherwise undo:
 - **Values the game decides are read through its own code,** never re-derived: routes from the
   starmap, a star system's maps from the contract generator's query, blocked steps from the path
   checks, so they match what the game does.
+- **The career export first generates the current star system's contracts** where the game hasn't
+  yet, as the contract screen does when it opens (`SystemContractGenerator`).
 - **The rules export only constants the game's code reads,** never one read only for presentation
   or the AI, so a consumer never plans around a number that does nothing. Hardcoded values a tool
   computes with sit next to them; hardcoded rules go in the description of the value they affect.
@@ -243,7 +211,7 @@ to issues or PRs: its reader can't use them, and no dates either.
   enforcement"; the "Verification" checklist gates the merge instead.
 - **Formatting, build and inspections still apply** (Definition of done steps 2, 3 and 5), run
   locally before every pushed commit.
-- **A bug fix starts with reproduction steps in its issue** instead of a failing test.
+- **A bug fix has no failing test;** its issue's reproduction steps stand in.
 
 ## Knowledge sources
 
@@ -276,8 +244,8 @@ checklist starts with the standard checks:
    four-part version (`"BattleTechInfoExporter" <version>` and `Loaded assembly BattleTechInfoExporter
    (v<version>)`), without errors or exceptions from it.
 
-followed by the PR's own feature checks. A PR that only updates `.claude/shared/` has no checklist:
-it changes nothing the mod is built from.
+followed by the PR's own feature checks. A PR that changes nothing the mod is built from
+(`.claude/shared/`, `CLAUDE.md`, the README) has no checklist.
 
 Checks 1 and 2 are Claude's, not the user's: when the user says to merge or that they've verified
 the other checks, the game has run with the PR's build, so Claude reads the log then and ticks
@@ -287,8 +255,9 @@ both checks, check 1 because the mod ran, or stops and reports instead of mergin
 
 Semantic versioning on the first three parts, never set by hand: the build derives the version
 from the newest release tag reachable from HEAD and the conventional type of the first-parent
-commits since it (see "Structure"). A `!` after the type and issue (`feat(#12)!:`) is a breaking change to
-the exported JSON, whose consumers must adapt: major. `feat`, new data, files or triggers: minor.
+commits since it (the `ComputeBuildVersion` target in `Directory.Build.targets`). A `!` after the
+type and issue (`feat(#12)!:`) is a breaking change to the exported JSON, whose consumers must
+adapt: major. `feat`, new data, files or triggers: minor.
 `fix` and `refactor`: patch. `docs`, `chore` and `test` don't bump. The highest bump among a PR's
 commits wins. On `main` the only commit since the last release is a PR's merge commit, so the PR
 title's type is the bump, and the PR carries no version number at all: two parallel PRs never
