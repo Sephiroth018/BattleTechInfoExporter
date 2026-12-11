@@ -14,11 +14,6 @@ indent_size = 2
 [*.md]
 trim_trailing_whitespace = false
 
-[BattleTechInfoExporter/Models/*.cs]
-# A derived record repeats its base's parameters, whose descriptions the base already has. The schema generator
-# checks instead that every exported property has a description, looking up the base records' too.
-dotnet_diagnostic.CS1573.severity = none
-
 [*.cs]
 max_line_length = 120
 
@@ -172,3 +167,8 @@ resharper_csharp_wrap_parameters_style = wrap_if_long
 # Test names separate their parts with underscores.
 [**Tests/**.cs]
 dotnet_diagnostic.CA1707.severity = none
+
+[BattleTechInfoExporter/Models/*.cs]
+# A derived record repeats its base's parameters, whose descriptions the base already has. The schema generator
+# checks instead that every exported property has a description, looking up the base records' too.
+dotnet_diagnostic.CS1573.severity = none
