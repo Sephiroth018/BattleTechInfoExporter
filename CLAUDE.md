@@ -1,10 +1,5 @@
 # CLAUDE.md — BattleTechInfoExporter
 
-Three parts: **General** applies to any project, **C#** to any C# project, **Project** to this one
-only; where it overrides a General or C# rule, it wins. General and C# are the shared files
-imported below. Instructions never go in HTML comments; they're stripped before this file is
-loaded.
-
 @.claude/shared/general.md
 
 @.claude/shared/csharp.md
@@ -203,16 +198,6 @@ numbers is an entry like any other, saying what to re-derive. Nothing internal: 
 game class names, refactors, build or schema generator changes. Like the README, it never refers
 to issues or PRs: its reader can't use them, and no dates either.
 
-## Testing and CI
-
-- **No automated tests and no CI.** The mod only reads and exports game state, which can't run
-  outside the game, and everything references the game's assemblies. This overrides "Testing",
-  Definition of done steps 1 and 4, "Merging needs green CI" and the CI rule in "Toolchain and
-  enforcement"; the "Verification" checklist gates the merge instead.
-- **Formatting, build and inspections still apply** (Definition of done steps 2, 3 and 5), run
-  locally before every pushed commit.
-- **A bug fix has no failing test;** its issue's reproduction steps stand in.
-
 ## Knowledge sources
 
 In order of authority:
@@ -235,6 +220,13 @@ In order of authority:
    relying on them.
 
 ## Verification
+
+- **No automated tests and no CI.** The mod only reads and exports game state, which can't run
+  outside the game, and everything references the game's assemblies. The checklist below gates the
+  merge in place of CI; this overrides the CI rule in "Toolchain and enforcement".
+- **Formatting, build and inspections still apply** (Definition of done steps 2, 3 and 5), run
+  locally before every pushed commit.
+- **A bug fix has no failing test;** its issue's reproduction steps stand in.
 
 In the game, by the user, as the checklist in the PR's description (see "Definition of done"). Every
 checklist starts with the standard checks:
