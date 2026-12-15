@@ -160,7 +160,7 @@ Layout decisions a change would otherwise undo:
 - **Deploy:** `dotnet build -p:DeployToGame=true` also copies the DLL, `mod.json`, `CHANGELOG.md`
   and the schemas into `<game>/Mods/BattleTechInfoExporter/`, for testing a branch in the game.
 - **Package:** `dotnet build -c Release` also writes `artifacts/BattleTechInfoExporter-<version>.zip`.
-- **Format:** `dotnet jb cleanupcode BattleTechInfoExporter.slnx --profile="Built-in: Full Cleanup"
+- **Format:** `dotnet jb cleanupcode BattleTechInfoExporter.slnx
   --disable-settings-layers="GlobalAll;GlobalPerProduct;SolutionPersonal;ProjectPersonal"
   --no-build`, with `--include=<changed files>` for a single change.
 - **Inspect:** `dotnet jb inspectcode BattleTechInfoExporter.slnx
@@ -224,8 +224,6 @@ In order of authority:
 - **No automated tests and no CI.** The mod only reads and exports game state, which can't run
   outside the game, and everything references the game's assemblies. The checklist below gates the
   merge in place of CI; this overrides the CI rule in "Toolchain and enforcement".
-- **Formatting, build and inspections still apply** (Definition of done steps 2, 3 and 5), run
-  locally before every pushed commit.
 - **A bug fix has no failing test;** its issue's reproduction steps stand in.
 
 In the game, by the user, as the checklist in the PR's description (see "Definition of done"). Every
